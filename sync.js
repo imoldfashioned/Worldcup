@@ -1,4 +1,4 @@
-// Firebase 동기화 (v1.1.1). app 본체의 전역 state/setTab 등을 사용
+// Firebase 동기화 (v1.1.2). app 본체의 전역 state/setTab 등을 사용
 const V='13.5.1',B=`https://www.gstatic.com/firebasejs/${V}/`,cfg=window.WORLDCUP_FIREBASE_CONFIG||{};
 const bar=document.createElement('div');bar.className='panel row';bar.style.cssText='position:sticky;top:0;z-index:5';
 bar.innerHTML='<b id="ss"></b><button class="small" id="sIn" hidden>Google 로그인</button><label id="sTl" hidden><input type="checkbox" id="sT">신뢰하는 기기</label><button class="small" id="sUp" hidden>이 기기 대회 올리기</button><button class="small" id="sNow" hidden>지금 동기화</button><button class="small" id="sOut" hidden>로그아웃</button>';
@@ -8,11 +8,11 @@ const device=uid();let F,db,auth,ref,off,rev=0,cloud=false,pend=false,conflict=f
 // Protect the locally stashed run and current cloud run without changing their data.
 let protectedSnapshot=null,protectedStash=null,protectedIds=new Set();
 window.cloudCandidateProtected=id=>{if(protectedSnapshot!==latest||protectedStash!==stash?.run){protectedSnapshot=latest;protectedStash=stash?.run;protectedIds=new Set();let serverRun=null;try{serverRun=latest?.exists()?JSON.parse(latest.data().data).run:null}catch{}for(const run of [protectedStash,serverRun])if(run&&!run.demo)for(const item of run.ids||[])protectedIds.add(item)}return protectedIds.has(id)};
-const payload=()=>JSON.stringify({run:state.run,draft:state.draft,candidates:(state.run?.ids||[]).map(id=>{const c=state.pool.find(x=>x.id===id)||{id};return {id,game:c.game,name:c.name,skin:c.skin,source:c.source,image:remote(c.image)?c.image:''}})});
+const payload=()=>JSON.stringify({run:state.run,draft:state.draft,candidates:(state.run?.ids||[]).map(id=>{const c=state.pool.find(x=>x.id===id)||{id};return {id,game:c.game,name:c.name,skin:c.skin,source:c.source,image:remote(c.image)?c.image:(remote(c.imageUrl)?c.imageUrl:'')}})});
 const backup=()=>download(JSON.stringify({...state,exportedAt:Date.now()}),`worldcup_backup_${Date.now()}.json`);
 const done=()=>say('서버 저장 완료 '+new Date().toLocaleTimeString('ko-KR'));
 function apply(d){const p=JSON.parse(d.data);if(!stash)stash={run:state.run,draft:state.draft};
- for(const c of p.candidates)if(!state.pool.some(x=>x.id===c.id)){state.pool.push({...c,checked:false,enabled:true});added.push(c.id)}
+ for(const raw of p.candidates){let c;try{c=normalize(raw)}catch{continue}const old=state.pool.find(x=>x.id===c.id);if(!old){state.pool.push(c);added.push(c.id)}else if(remote(c.image)&&(!old.image||remote(old.image)&&old.image!==c.image||local(old.image)&&old.imageUrl&&old.imageUrl!==c.image)){Object.assign(old,{image:c.image,imageUrl:c.image,checked:false,error:false})}else if(remote(c.image)&&local(old.image)&&!old.imageUrl){/* preserve local file without assuming that it matches the remote image */}}
  rev=d.rev;cloud=true;pend=conflict=false;state.run=p.run;state.draft=p.draft;resetZoom();setTab(nextMatch()?'match':'results');done()}
 function clash(){conflict=true;say('충돌: 다른 기기가 먼저 저장함');backup();
  if(confirm('다른 기기에서 먼저 저장했습니다. 이 기기의 입력은 백업 파일로 저장했습니다. 서버의 최신 상태를 불러올까요?'))apply(latest.data())}
