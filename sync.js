@@ -1,10 +1,13 @@
-// Firebase 동기화 (v1.1). app 본체의 전역 state/setTab 등을 사용
+// Firebase 동기화 (v1.1.1). app 본체의 전역 state/setTab 등을 사용
 const V='13.5.1',B=`https://www.gstatic.com/firebasejs/${V}/`,cfg=window.WORLDCUP_FIREBASE_CONFIG||{};
 const bar=document.createElement('div');bar.className='panel row';bar.style.cssText='position:sticky;top:0;z-index:5';
 bar.innerHTML='<b id="ss"></b><button class="small" id="sIn" hidden>Google 로그인</button><label id="sTl" hidden><input type="checkbox" id="sT">신뢰하는 기기</label><button class="small" id="sUp" hidden>이 기기 대회 올리기</button><button class="small" id="sNow" hidden>지금 동기화</button><button class="small" id="sOut" hidden>로그아웃</button>';
 document.querySelector('.app').prepend(bar);
 const E=id=>document.getElementById(id),say=t=>E('ss').textContent=t,show=(ids,on)=>ids.forEach(i=>E(i).hidden=!on);
 const device=uid();let F,db,auth,ref,off,rev=0,cloud=false,pend=false,conflict=false,busy=false,latest=null,timer,stash=null,added=[];
+// Protect the locally stashed run and current cloud run without changing their data.
+let protectedSnapshot=null,protectedStash=null,protectedIds=new Set();
+window.cloudCandidateProtected=id=>{if(protectedSnapshot!==latest||protectedStash!==stash?.run){protectedSnapshot=latest;protectedStash=stash?.run;protectedIds=new Set();let serverRun=null;try{serverRun=latest?.exists()?JSON.parse(latest.data().data).run:null}catch{}for(const run of [protectedStash,serverRun])if(run&&!run.demo)for(const item of run.ids||[])protectedIds.add(item)}return protectedIds.has(id)};
 const payload=()=>JSON.stringify({run:state.run,draft:state.draft,candidates:(state.run?.ids||[]).map(id=>{const c=state.pool.find(x=>x.id===id)||{id};return {id,game:c.game,name:c.name,skin:c.skin,source:c.source,image:remote(c.image)?c.image:''}})});
 const backup=()=>download(JSON.stringify({...state,exportedAt:Date.now()}),`worldcup_backup_${Date.now()}.json`);
 const done=()=>say('서버 저장 완료 '+new Date().toLocaleTimeString('ko-KR'));
