@@ -1,4 +1,4 @@
-// Firebase 동기화 (v1.1.7). app 본체의 전역 state/setTab 등을 사용
+// Firebase 동기화 (v1.1.8). app 본체의 전역 state/setTab 등을 사용
 const V='13.5.1',B=`https://www.gstatic.com/firebasejs/${V}/`,cfg=window.WORLDCUP_FIREBASE_CONFIG||{};
 const bar=document.createElement('div');bar.className='panel row';bar.style.cssText='position:sticky;top:0;z-index:5';
 bar.innerHTML='<b id="ss" role="status" aria-live="polite" style="display:block;flex:1 0 100%;min-height:1.55em"></b><button class="small" id="sServer" hidden>서버 기록 사용</button><button class="small" id="sKeep" hidden>이 기기 기록 유지</button><button class="small" id="sIn" hidden>Google 로그인</button><label id="sTl" hidden><input type="checkbox" id="sT">신뢰하는 기기</label><button class="small" id="sCatalog" hidden>이 기기 후보 목록 올리기</button><span class="caption" id="catalogStatus"></span><button class="small" id="sUp" hidden>이 기기 대회 올리기</button><button class="small" id="sNow" hidden>지금 동기화</button><button class="small" id="sOut" hidden>로그아웃</button>';
